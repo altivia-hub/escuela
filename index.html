@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#7657e8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Agenda Escolar">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>Agenda Escolar</title>
+<style>
+:root{--ink:#25213b;--muted:#77738d;--purple:#7657e8;--bg:#f7f5ff;--card:#fff;--pink:#ff7eaa;--blue:#62b8ef;--yellow:#ffd36b;--green:#69cba1}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#f8f4ff,#fff7f4);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);padding:env(safe-area-inset-top) 16px calc(24px + env(safe-area-inset-bottom))}
+header{padding:24px 4px 16px;display:flex;justify-content:space-between;align-items:center}h1{font-size:27px;margin:0;font-weight:850;letter-spacing:-.8px}.sub{color:var(--muted);margin-top:5px;font-size:14px}.avatar{background:#ffe1ed;border-radius:18px;width:48px;height:48px;display:grid;place-items:center;font-size:25px}
+.hero{background:linear-gradient(120deg,#795be9,#a58af8);color:white;border-radius:25px;padding:20px;box-shadow:0 12px 28px #8e72e533}.hero small{opacity:.85}.hero h2{font-size:21px;margin:7px 0}.stats{display:flex;gap:18px;margin-top:15px}.stats b{font-size:22px;display:block}.stats span{font-size:11px;opacity:.9}
+.section{display:flex;align-items:center;justify-content:space-between;margin:24px 2px 12px}.section h3{margin:0;font-size:18px}.section button,.link{border:0;background:none;color:var(--purple);font-weight:700}
+.quick{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.quick button{border:0;border-radius:18px;padding:13px 5px;background:white;box-shadow:0 5px 18px #34236b0d;color:var(--ink);font-weight:650}.quick i{font-style:normal;font-size:23px;display:block;margin-bottom:6px}
+.task{background:white;border-radius:18px;padding:14px;margin:9px 0;display:flex;gap:11px;align-items:flex-start;box-shadow:0 5px 18px #34236b0b}.check{width:23px;height:23px;border:2px solid #c9c3dc;border-radius:8px;flex:none;background:white}.task.done{opacity:.55}.task.done .taskname{text-decoration:line-through}.taskbody{flex:1;min-width:0}.taskname{font-weight:750}.meta{font-size:12px;color:var(--muted);margin-top:5px}.tag{display:inline-block;border-radius:20px;padding:4px 8px;font-size:10px;font-weight:750;margin-top:7px}.urgent{background:#ffe1e7;color:#c83f66}.medium{background:#fff0c9;color:#936300}.low{background:#dcf7eb;color:#237b57}
+.empty{text-align:center;padding:25px;color:var(--muted);background:white;border-radius:18px}
+nav{position:sticky;bottom:8px;background:#fff;box-shadow:0 8px 30px #35256b20;border-radius:22px;padding:10px;display:flex;justify-content:space-around;margin-top:22px}nav button{border:0;background:none;color:#89849b;font-weight:650;font-size:11px}nav button span{display:block;font-size:20px;margin-bottom:3px}nav button.active{color:var(--purple)}
+.overlay{display:none;position:fixed;inset:0;background:#1f183b66;z-index:5;align-items:flex-end}.overlay.show{display:flex}.sheet{background:#fff;width:100%;border-radius:25px 25px 0 0;padding:22px 18px calc(25px + env(safe-area-inset-bottom));max-height:90vh;overflow:auto}.sheet h2{margin:0 0 16px}.field{margin:12px 0}.field label{display:block;font-size:12px;font-weight:750;margin-bottom:6px;color:#6e6884}.field input,.field select,.field textarea{width:100%;padding:13px;border:1px solid #e4e0ef;border-radius:13px;font:inherit;background:#fcfbff;color:var(--ink)}.actions{display:flex;gap:9px;margin-top:18px}.primary{background:var(--purple);color:#fff;border:0;border-radius:14px;padding:14px;font-weight:800;flex:1}.secondary{background:#f1eff8;color:#5f5878;border:0;border-radius:14px;padding:14px;font-weight:750}
+.toast{position:fixed;bottom:90px;left:16px;right:16px;background:#28223e;color:#fff;padding:13px 16px;border-radius:14px;display:none;z-index:9;font-size:13px}
+@media(min-width:650px){body{max-width:520px;margin:auto}.overlay{align-items:center;justify-content:center}.sheet{max-width:480px;border-radius:25px}}
+</style>
+</head>
+<body>
+<header><div><h1>Agenda Escolar ✨</h1><div class="sub" id="today"></div></div><div class="avatar">🎒</div></header>
+<section class="hero"><small>¡Vamos con todo!</small><h2>Organiza tu día y cumple tus metas 💜</h2><div class="stats"><div><b id="pendingCount">0</b><span>PENDIENTES</span></div><div><b id="doneCount">0</b><span>TERMINADAS</span></div><div><b id="lateCount">0</b><span>ATRASADAS</span></div></div></section>
+<div class="section"><h3>Accesos rápidos</h3></div>
+<div class="quick"><button onclick="openForm()"><i>➕</i>Nueva tarea</button><button onclick="showTasks('today')"><i>📅</i>Para hoy</button><button onclick="enableNotifications()"><i>🔔</i>Avisos</button></div>
+<div class="section"><h3 id="listTitle">Mis pendientes</h3><button class="link" onclick="openForm()">+ Agregar</button></div>
+<div id="tasks"></div>
+<nav><button class="active" onclick="showTasks('all',this)"><span>🏠</span>Inicio</button><button onclick="showTasks('today',this)"><span>🗓️</span>Hoy</button><button onclick="showTasks('late',this)"><span>⏰</span>Atrasadas</button><button onclick="showSubjects()"><span>📚</span>Materias</button></nav>
+<div class="overlay" id="overlay" onclick="if(event.target===this)closeForm()"><div class="sheet"><h2 id="formTitle">Nueva tarea 📝</h2><form id="taskForm">
+<div class="field"><label>Nombre de la tarea</label><input id="name" required maxlength="90" placeholder="Ej. Terminar investigación de IA"></div>
+<div class="field"><label>Materia</label><input id="subject" list="subjects" placeholder="Ej. Laboratorio de investigación"><datalist id="subjects"><option>Matemáticas</option><option>Química</option><option>Historia</option><option>Laboratorio de investigación</option><option>Comunicación</option></datalist></div>
+<div class="field"><label>Fecha y hora de entrega</label><input id="due" type="datetime-local" required></div>
+<div class="field"><label>Prioridad</label><select id="priority"><option value="medium">Media</option><option value="urgent">Urgente</option><option value="low">Baja</option></select></div>
+<div class="field"><label>Recordatorio</label><select id="reminder"><option value="1440">1 día antes</option><option value="60">1 hora antes</option><option value="15">15 minutos antes</option><option value="0">A la hora de entrega</option><option value="-1">Sin recordatorio</option></select></div>
+<div class="field"><label>Notas (opcional)</label><textarea id="notes" rows="2" placeholder="Instrucciones o detalles..."></textarea></div>
+<div class="actions"><button type="button" class="secondary" onclick="closeForm()">Cancelar</button><button class="primary" type="submit">Guardar tarea</button></div>
+</form></div></div>
+<div class="toast" id="toast"></div>
+<script>
+const KEY='agenda-escolar-tasks-v1';let tasks=JSON.parse(localStorage.getItem(KEY)||'[]');let filter='all',editing=null;
+const $=id=>document.getElementById(id);
+function save(){localStorage.setItem(KEY,JSON.stringify(tasks));render()}
+function dateText(v){return new Date(v).toLocaleString('es-MX',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}
+function isLate(t){return !t.done&&new Date(t.due)<new Date()}
+function render(){
+ const now=new Date();$('today').textContent=now.toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'});
+ $('pendingCount').textContent=tasks.filter(t=>!t.done).length;$('doneCount').textContent=tasks.filter(t=>t.done).length;$('lateCount').textContent=tasks.filter(isLate).length;
+ let list=tasks.filter(t=>filter==='all'||(filter==='today'&&new Date(t.due).toDateString()===now.toDateString())||(filter==='late'&&isLate(t)));
+ list.sort((a,b)=>new Date(a.due)-new Date(b.due));
+ $('tasks').innerHTML=list.length?list.map(t=>`<div class="task ${t.done?'done':''}"><button class="check" aria-label="Marcar terminada" onclick="toggle('${t.id}')">${t.done?'✓':''}</button><div class="taskbody"><div class="taskname">${esc(t.name)}</div><div class="meta">📚 ${esc(t.subject||'Sin materia')} · ${dateText(t.due)}</div><span class="tag ${t.priority}">${t.priority==='urgent'?'URGENTE':t.priority==='low'?'BAJA':'MEDIA'}</span>${t.notes?`<div class="meta">${esc(t.notes)}</div>`:''}</div><button class="link" onclick="editTask('${t.id}')">Editar</button></div>`).join(''):'<div class="empty">🌈 No hay tareas en esta lista.<br>¡Agrega una y organiza tu día!</div>';
+}
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function showTasks(f,el){filter=f;$('listTitle').textContent=f==='today'?'Para hoy':f==='late'?'Tareas atrasadas':'Mis pendientes';document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));if(el)el.classList.add('active');render()}
+function showSubjects(){let names=[...new Set(tasks.map(t=>t.subject).filter(Boolean))];alert(names.length?'Tus materias:\\n'+names.join('\\n'):'Aún no agregas materias. Escribe una materia al crear tu primera tarea.')}
+function openForm(){editing=null;$('taskForm').reset();$('formTitle').textContent='Nueva tarea 📝';$('overlay').classList.add('show')}
+function closeForm(){$('overlay').classList.remove('show')}
+function editTask(id){let t=tasks.find(x=>x.id===id);if(!t)return;editing=id;$('name').value=t.name;$('subject').value=t.subject;$('due').value=t.due;$('priority').value=t.priority;$('reminder').value=t.reminder;$('notes').value=t.notes||'';$('formTitle').textContent='Editar tarea ✏️';$('overlay').classList.add('show')}
+function toggle(id){let t=tasks.find(x=>x.id===id);if(t)t.done=!t.done;save()}
+$('taskForm').addEventListener('submit',e=>{e.preventDefault();let obj={id:editing||String(Date.now()),name:$('name').value.trim(),subject:$('subject').value.trim(),due:$('due').value,priority:$('priority').value,reminder:Number($('reminder').value),notes:$('notes').value,done:false};if(editing){let old=tasks.find(t=>t.id===editing);obj.done=old.done;tasks=tasks.map(t=>t.id===editing?obj:t)}else tasks.push(obj);save();closeForm();toast('Tarea guardada. ¡Tú puedes! 🌟')});
+function toast(s){$('toast').textContent=s;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2600)}
+async function enableNotifications(){if(!('Notification'in window)){toast('Este navegador no permite notificaciones.');return}let p=await Notification.requestPermission();toast(p==='granted'?'¡Avisos activados en este dispositivo!':'No se concedió permiso para avisos.');checkReminders()}
+function checkReminders(){if(!('Notification'in window)||Notification.permission!=='granted')return;let now=Date.now();tasks.forEach(t=>{if(t.done||t.reminder<0||t.notified)return;let due=new Date(t.due).getTime(),at=due-t.reminder*60000;if(now>=at&&now<due+60000){new Notification('Agenda Escolar 📚',{body:`Recordatorio: ${t.name} · ${t.subject||'Sin materia'}`});t.notified=true;localStorage.setItem(KEY,JSON.stringify(tasks))}})}
+if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
+setInterval(checkReminders,30000);checkReminders();render();
+</script>
+</body></html>
